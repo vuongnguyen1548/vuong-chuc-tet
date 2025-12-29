@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Chúc Mừng Năm Mới 🎆</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: radial-gradient(circle at bottom, #1b0040, #000010);
+            font-family: 'Pacifico', cursive;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        .title {
+            position: absolute;
+            top: 40px;
+            width: 100%;
+            text-align: center;
+            font-size: 64px;
+            color: #ffd700;
+            text-shadow: 
+                0 0 10px #ff6600,
+                0 0 30px #ff0000,
+                0 0 60px #ffcc00;
+            z-index: 2;
+        }
+
+        .rope {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 4px;
+            height: 300px;
+            background: linear-gradient(#eee, #aaa);
+            cursor: grab;
+            z-index: 3;
+        }
+
+        .hint {
+            position: absolute;
+            top: 320px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #f5f5f5;
+            font-size: 22px;
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body>
+
+<div class="title">🎉 Chúc Mừng Năm Mới 🎉</div>
+<div class="rope" id="rope"></div>
+<div class="hint">Giật sợi dây để bắn pháo hoa</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let fireworks = [];
+    let active = false;
+
+    window.addEventListener("resize", () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+
+    class Particle {
+        constructor(x, y) {
+            this.x = x;
+            this.y = y;
+            this.radius = Math.random() * 3 + 1;
+            this.color = `hsl(${Math.random() * 360},100%,60%)`;
+            this.speedX = Math.random() * 6 - 3;
+            this.speedY = Math.random() * 6 - 3;
+            this.life = 100;
+        }
+
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            this.life--;
+        }
+
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+            ctx.fillStyle = this.color;
+            ctx.fill();
+        }
+    }
+
+    function createFirework() {
+        const x = Math.random() * canvas.width;
+        const y = Math.random() * canvas.height / 2;
+        for (let i = 0; i < 80; i++) {
+            fireworks.push(new Particle(x, y));
+        }
+    }
+
+    function animate() {
+        ctx.fillStyle = "rgba(0,0,0,0.25)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        fireworks.forEach((p, i) => {
+            p.update();
+            p.draw();
+            if (p.life <= 0) fireworks.splice(i, 1);
+        });
+
+        if (active && Math.random() < 0.1) createFirework();
+
+        requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    const rope = document.getElementById("rope");
+
+    rope.addEventListener("mousedown", () => {
+        active = true;
+        rope.style.background = "red";
+    });
+
+    document.addEventListener("mouseup", () => {
+        rope.style.background = "linear-gradient(#eee, #aaa)";
+    });
+
+    rope.addEventListener("touchstart", () => {
+        active = true;
+        rope.style.background = "red";
+    });
+</script>
+
+</body>
+</html>
